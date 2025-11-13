@@ -55,8 +55,10 @@ public class SecurityConfig {
                     return config;
                 }))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/AuthApi/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/api/auth/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/chat/**").hasAnyRole("MEMBER", "ADMIN")
+                        .requestMatchers("/api/chat/**").authenticated()
                         .requestMatchers("/user/**").hasAnyRole("MEMBER", "ADMIN")
                         .anyRequest().authenticated()
                 )

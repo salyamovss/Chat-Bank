@@ -1,6 +1,6 @@
 package global.chatbank.api;
 
-import global.chatbank.dto.response.MessageDto;
+import global.chatbank.dto.response.message.MessageDto;
 import global.chatbank.entities.Message;
 import global.chatbank.service.MessageService;
 import lombok.RequiredArgsConstructor;
@@ -14,12 +14,11 @@ import java.util.List;
 public class MessageApi {
     private final MessageService messageService;
     @PostMapping("/send")
-    public Message sendmessage(
-            @RequestParam Long senderId,
+    public MessageDto sendMessage(
             @RequestParam Long chatId,
             @RequestParam String content
     ){
-        return messageService.sendMessage(senderId, chatId, content);
+        return messageService.sendMessage(chatId, content);
     }
 
     @GetMapping("/chat/{chatId}")

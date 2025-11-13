@@ -1,15 +1,17 @@
 package global.chatbank.service.impl;
 
-import global.chatbank.dto.response.MessageDto;
+import global.chatbank.dto.response.message.MessageDto;
 import global.chatbank.entities.Chat;
 import global.chatbank.entities.Message;
 import global.chatbank.entities.User;
+import global.chatbank.exceptions.AccessDeniedException;
 import global.chatbank.exceptions.NotFoundException;
 import global.chatbank.repository.ChatRepo;
 import global.chatbank.repository.MessageRepo;
 import global.chatbank.repository.UserRepo;
 import global.chatbank.service.MessageService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,11 +30,17 @@ public class MessageServiceImpl implements MessageService {
 
     @Override
     @Transactional
-    public Message sendMessage(Long senderId, Long chatId, String content) {
-        User sender = userRepo.findById(senderId)
-                .orElseThrow(() -> new NotFoundException("Отправитель не найдено"));
+    public MessageDto sendMessage(Long chatId, String content) {
+        // Берём текущего пользователя из контекста Spring Security
+        User sender = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
         Chat chat = chatRepo.findById(chatId)
-                .orElseThrow(() -> new NotFoundException("чат не найдено"));
+                .orElseThrow(() -> new NotFoundException("Чат не найден"));
+
+        // Проверяем, что пользователь участвует в чате
+        if (!chat.getParticipants().contains(sender)) {
+            throw new AccessDeniedException("Вы не являетесь участником этого чата");
+        }
 
         Message message = Message.builder()
                 .sender(sender)
@@ -40,8 +48,18 @@ public class MessageServiceImpl implements MessageService {
                 .content(content)
                 .timestamp(LocalDateTime.now())
                 .build();
-        return messageRepo.save(message);
+
+        Message savedMessage = messageRepo.save(message);
+
+        return new MessageDto(
+                savedMessage.getId(),
+                savedMessage.getContent(),
+                sender.getId(),
+                sender.getName(),
+                savedMessage.getTimestamp()
+        );
     }
+
 
     @Override
     @Transactional(readOnly = true)

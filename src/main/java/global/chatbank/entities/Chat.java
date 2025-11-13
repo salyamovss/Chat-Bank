@@ -6,6 +6,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -21,10 +22,10 @@ public class Chat {
     Long id;
 
     @Column(nullable = false)
-    String name; // название чата (например, "Team Project", "Chat with John")
+    String name;
 
     @Enumerated(EnumType.STRING)
-    ChatType type; // тип: личный или групповой
+    ChatType type;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -32,16 +33,38 @@ public class Chat {
             joinColumns = @JoinColumn(name = "chat_id"),
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
-    Set<User> participants; // пользователи, участвующие в чате
+    Set<User> participants;
 
     @OneToMany(mappedBy = "chat", cascade = CascadeType.ALL, orphanRemoval = true)
-    List<Message> messages; // список сообщений в этом чате
+    List<Message> messages;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by")
-    User createdBy; // кто создал чат
+    User createdBy;
 
-    LocalDateTime createdAt = LocalDateTime.now(); // время создания
+    LocalDateTime createdAt = LocalDateTime.now();
 
-    LocalDateTime updatedAt = LocalDateTime.now(); // последнее обновление (например, новое сообщение)
+    LocalDateTime updatedAt = LocalDateTime.now();
+
+    @PrePersist
+    public void prePersist() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+    @PreUpdate
+    public void preUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Chat chat)) return false;
+        return Objects.equals(id, chat.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
 }

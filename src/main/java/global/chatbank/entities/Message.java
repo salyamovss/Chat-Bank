@@ -1,5 +1,6 @@
 package global.chatbank.entities;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import global.chatbank.enums.MessageType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -24,6 +25,7 @@ public class Message {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "sender_id", nullable = false)
+    @JsonBackReference
     User sender; // кто отправил сообщение
 
     @Column(nullable = false)
